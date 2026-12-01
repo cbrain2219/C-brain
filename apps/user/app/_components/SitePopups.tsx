@@ -10,7 +10,6 @@ import type { SitePopup } from "../../lib/sitePopups";
 import styles from "./SitePopups.module.css";
 
 const popupWidth = 320;
-const closedPopups = new Set<string>();
 
 function subscribeToViewport(onChange: () => void) {
   window.addEventListener("resize", onChange);
@@ -65,9 +64,7 @@ function PopupsForPath({ pathname }: { pathname: string }) {
         if (controller.signal.aborted) return;
 
         const now = Date.now();
-        const available = result.filter(
-          ({ id }) => !closedPopups.has(id) && !isHiddenForToday(id, now),
-        );
+        const available = result.filter(({ id }) => !isHiddenForToday(id, now));
         const initiallyVisible = getVisiblePopupCount(
           available.length,
           getViewportWidth(),
@@ -97,8 +94,6 @@ function PopupsForPath({ pathname }: { pathname: string }) {
       } catch {
         // The popup can still be dismissed on this screen when storage is unavailable.
       }
-    } else {
-      closedPopups.add(id);
     }
     setPopups((current) => current.filter((popup) => popup.id !== id));
   }

@@ -94,7 +94,7 @@ test("site popup response skips excluded route trees and omits private names and
   assert.equal(queries, 3);
 });
 
-test("popup dismissal lasts through navigation and only daily dismissal survives a reload", async () => {
+test("regular dismissal resets on navigation and reload, while daily dismissal persists", async () => {
   const source = await readFile(
     new URL("../app/_components/SitePopups.tsx", import.meta.url),
     "utf8",
@@ -163,6 +163,10 @@ test("popup dismissal lasts through navigation and only daily dismissal survives
     const root = createRoot(document.getElementById("root"));
     const render = () =>
       act(async () => root.render(React.createElement(SitePopups)));
+    const imageSources = () =>
+      Array.from(document.querySelectorAll("article img"), (img) =>
+        img.getAttribute("src"),
+      );
     try {
       await render();
       const [first, second] = document.querySelectorAll("article");
@@ -189,31 +193,32 @@ test("popup dismissal lasts through navigation and only daily dismissal survives
         remaining.querySelector("img").getAttribute("loading"),
         clientWidth === 375 ? "lazy" : "eager",
       );
-      pathname = "/about";
-      await render();
-      assert.equal(document.querySelectorAll("article").length, 1);
-      assert.equal(
-        document.querySelector("article img").getAttribute("loading"),
-        "eager",
-      );
-      assert.equal(
-        document.querySelector("article a").href,
-        "https://example.net/path",
-      );
-      await act(async () => document.querySelector("article button").click());
+      await act(async () => remaining.querySelector("button").click());
+      assert.deepEqual(imageSources(), []);
       assert.equal(
         Number(dom.window.localStorage.getItem("cbrain:home-popup:v1:2")),
         getNextPopupKstMidnight(date),
       );
 
+      pathname = "/about";
+      await render();
+      assert.deepEqual(imageSources(), ["/first.png"]);
+      assert.equal(
+        document.querySelector("article img").getAttribute("loading"),
+        "eager",
+      );
+
+      pathname = "/";
+      await render();
+      assert.deepEqual(imageSources(), ["/first.png"]);
+      await act(async () =>
+        document.querySelectorAll("article button")[1].click(),
+      );
+      assert.deepEqual(imageSources(), []);
+
       SitePopups = loadSitePopups();
       await render();
-      assert.deepEqual(
-        [...document.querySelectorAll("article img")].map((img) =>
-          img.getAttribute("src"),
-        ),
-        ["/first.png"],
-      );
+      assert.deepEqual(imageSources(), ["/first.png"]);
       const key = "cbrain:home-popup:v1:1";
       assert.equal(dom.window.sessionStorage.getItem(key), null);
       assert.equal(dom.window.localStorage.getItem(key), null);
@@ -221,10 +226,7 @@ test("popup dismissal lasts through navigation and only daily dismissal survives
       dom.window.sessionStorage.setItem(key, "closed");
       SitePopups = loadSitePopups();
       await render();
-      assert.equal(
-        document.querySelector("article img")?.getAttribute("src"),
-        "/first.png",
-      );
+      assert.deepEqual(imageSources(), ["/first.png"]);
     } finally {
       await act(async () => root.unmount());
       Object.assign(globalThis, prior);
