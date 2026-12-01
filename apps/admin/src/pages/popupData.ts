@@ -209,7 +209,7 @@ export function validatePopupForm(form: PopupForm, hasImage: boolean) {
       placement_all: form.placementAll,
       placement_keys: form.placementKeys,
       start_at: start,
-      end_at: end,
+      end_at: new Date(Date.parse(end) + 59_999).toISOString(),
     } satisfies Omit<PopupMutation, 'image_path' | 'image_name'>,
   }
 }

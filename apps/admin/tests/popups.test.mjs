@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { getPopupStatus } from '@repo/supabase/popups'
 import {
   createPopupForm,
+  formatPopupKst,
   getPopupExposureAction,
   getPopupExternalOption,
   getPopupLinkValue,
@@ -63,7 +65,7 @@ test('popup form requires image, name, a location and an increasing KST period',
   )
   assert.equal(input.name, '내부 이름')
   assert.equal(input.start_at, '2026-12-01T00:00:00.000Z')
-  assert.equal(input.end_at, '2026-12-01T01:00:00.000Z')
+  assert.equal(input.end_at, '2026-12-01T01:00:59.999Z')
   assert.equal(input.placement_all, true)
   assert.equal(input.link_type, null)
   assert.equal(
@@ -73,6 +75,27 @@ test('popup form requires image, name, a location and an increasing KST period',
     }),
     '홈 외 1개',
   )
+})
+
+test('end-of-day exposure includes the last second and retains its displayed minute on edit', () => {
+  const form = { ...valid, end: '2026-12-01T23:59' }
+  const { input } = validatePopupForm(form, true)
+  assert.ok(input)
+  assert.equal(input.end_at, '2026-12-01T14:59:59.999Z')
+
+  const row = { ...input, ended_at: null }
+  assert.equal(
+    getPopupStatus(row, Date.parse('2026-12-01T14:59:59Z')),
+    'active',
+  )
+  assert.equal(getPopupStatus(row, Date.parse(input.end_at)), 'ended')
+
+  for (const end_at of ['2026-12-01T14:59:00.000Z', input.end_at]) {
+    const edited = createPopupForm({ ...row, end_at })
+    assert.equal(edited.end, form.end)
+    assert.equal(formatPopupKst(end_at, true), '2026. 12. 01. 23:59')
+    assert.equal(validatePopupForm(edited, true).input.end_at, input.end_at)
+  }
 })
 
 test('deep links keep distinct values and missing products open as an empty link', () => {
