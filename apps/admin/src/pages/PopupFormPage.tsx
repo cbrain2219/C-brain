@@ -532,9 +532,20 @@ function PopupFormContent({ popupId }: { popupId: string | undefined }) {
                 aria-label={field === 'start' ? '노출 시작' : '노출 종료'}
                 aria-required="true"
                 className="blog-form__control blog-form__control--date"
+                disabled={operation === 'save'}
                 onChange={(event) =>
                   setField(field, event.currentTarget.value, 'period')
                 }
+                onClick={(event) => {
+                  if (typeof event.currentTarget.showPicker !== 'function') return
+
+                  try {
+                    event.currentTarget.showPicker()
+                    event.preventDefault()
+                  } catch {
+                    // Keep native input behavior if the browser rejects the picker.
+                  }
+                }}
                 type="datetime-local"
                 value={form[field]}
               />

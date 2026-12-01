@@ -137,3 +137,67 @@ it('does not take the newer revision when an attempted exposure change returns z
     popup.updated_at,
   )
 })
+
+it('opens either date picker on click while retaining keyboard input', async () => {
+  await renderEditedPopup()
+  for (const label of ['노출 시작', '노출 종료']) {
+    const input = screen.getByLabelText<HTMLInputElement>(label, {
+      exact: true,
+    })
+    const showPicker = vi.fn()
+    Object.defineProperty(input, 'showPicker', { value: showPicker })
+
+    expect(fireEvent.pointerDown(input, { pointerType: 'touch' })).toBe(true)
+    fireEvent.focus(input)
+    expect(fireEvent.keyDown(input, { key: '2' })).toBe(true)
+    expect(showPicker).not.toHaveBeenCalled()
+    expect(fireEvent.click(input)).toBe(false)
+    expect(showPicker).toHaveBeenCalledOnce()
+
+    fireEvent.change(input, { target: { value: '2026-12-01T09:30' } })
+    expect(input.value).toBe('2026-12-01T09:30')
+  }
+})
+
+it('keeps the native click when showPicker is unavailable or throws', async () => {
+  await renderEditedPopup()
+  const start = screen.getByLabelText('노출 시작', { exact: true })
+  const end = screen.getByLabelText('노출 종료', { exact: true })
+  const rejectedPicker = vi.fn(() => {
+    throw new DOMException('No user activation', 'NotAllowedError')
+  })
+  Object.defineProperty(start, 'showPicker', { value: undefined })
+  Object.defineProperty(end, 'showPicker', { value: rejectedPicker })
+
+  expect(fireEvent.click(start)).toBe(true)
+  expect(fireEvent.click(end)).toBe(true)
+  expect(rejectedPicker).toHaveBeenCalledOnce()
+})
+
+it('disables both date inputs while saving', async () => {
+  let finishSave!: (value: AdminPopup) => void
+  api.updatePopup.mockImplementation(
+    () =>
+      new Promise<AdminPopup>((resolve) => {
+        finishSave = resolve
+      }),
+  )
+  await renderEditedPopup()
+  const inputs = ['노출 시작', '노출 종료'].map((label) =>
+    screen.getByLabelText<HTMLInputElement>(label, { exact: true }),
+  )
+  const showPicker = vi.fn()
+  for (const input of inputs) {
+    Object.defineProperty(input, 'showPicker', { value: showPicker })
+  }
+
+  fireEvent.click(screen.getByRole('button', { name: '수정하기' }))
+  await waitFor(() => expect(api.updatePopup).toHaveBeenCalledOnce())
+  for (const input of inputs) {
+    expect(input.disabled).toBe(true)
+    fireEvent.click(input)
+  }
+  expect(showPicker).not.toHaveBeenCalled()
+  finishSave(popup)
+  await screen.findByText('팝업 목록')
+})
