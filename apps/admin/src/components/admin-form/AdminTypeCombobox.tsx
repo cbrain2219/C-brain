@@ -3,21 +3,25 @@ import type { KeyboardEvent } from 'react'
 import { AdminIcon } from '../AdminIcon'
 import './AdminTypeCombobox.css'
 
-type ComboboxItem = {
-  readonly isCustom: boolean
+type ComboboxOption = {
+  readonly value: string
   readonly label: string
+  readonly meta?: string
 }
+
+type ComboboxItem = ComboboxOption & { readonly isCustom: boolean }
 
 type AdminTypeComboboxProps = {
   readonly allowCustomValue?: boolean
   readonly errorMessage?: string
+  readonly getCustomOption?: (query: string) => ComboboxOption | null
   readonly inputId: string
   readonly name: string
-  readonly onClear?: () => void
+  readonly onClear?: (query: string) => void
   readonly onCommit: (value: string, signal?: AbortSignal) => void | Promise<void>
   readonly onDelete?: (value: string) => void
   readonly onInvalid?: () => void
-  readonly options: readonly string[]
+  readonly options: readonly (string | ComboboxOption)[]
   readonly placeholder: string
   readonly readOnly?: boolean
   readonly required?: boolean
@@ -31,6 +35,7 @@ function normalizeValue(value: string) {
 export function AdminTypeCombobox({
   allowCustomValue = false,
   errorMessage,
+  getCustomOption,
   inputId,
   name,
   onClear,
@@ -45,25 +50,38 @@ export function AdminTypeCombobox({
 }: AdminTypeComboboxProps) {
   const listboxId = `${inputId}-options`
   const errorId = `${inputId}-error`
-  const [query, setQuery] = useState(value)
+  const items = options.map((option) =>
+    typeof option === 'string' ? { value: option, label: option } : option,
+  )
+  const selectedLabel = items.find((option) => option.value === value)?.label ?? value
+  const [query, setQuery] = useState(selectedLabel)
   const [isOpen, setIsOpen] = useState(false)
   const [isFiltering, setIsFiltering] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const pendingCommit = useRef<AbortController | null>(null)
   useEffect(() => () => pendingCommit.current?.abort(), [])
-  const normalizedQuery = normalizeValue(isFiltering ? query : value)
+  const normalizedQuery = normalizeValue(isFiltering ? query : selectedLabel)
   const comparableQuery = normalizedQuery.toLocaleLowerCase('ko-KR')
-  const exactOption = options.find(
-    (option) => normalizeValue(option).toLocaleLowerCase('ko-KR') === comparableQuery,
+  const exactOptions = items.filter(
+    (option) => normalizeValue(option.label).toLocaleLowerCase('ko-KR') === comparableQuery,
   )
+  const exactOption = getCustomOption && exactOptions.length > 1 ? undefined : exactOptions[0]
   const filterQuery = isFiltering ? comparableQuery : ''
-  const filteredOptions = options.filter((option) =>
-    normalizeValue(option).toLocaleLowerCase('ko-KR').includes(filterQuery),
+  const filteredOptions = items.filter((option) =>
+    normalizeValue(option.label).toLocaleLowerCase('ko-KR').includes(filterQuery) ||
+    option.meta?.toLocaleLowerCase('ko-KR').includes(filterQuery),
   )
+  const customOption = normalizedQuery && !exactOption
+    ? getCustomOption
+      ? getCustomOption(query.trim())
+      : allowCustomValue
+        ? { value: normalizedQuery, label: normalizedQuery, meta: '새 유형 추가 · Enter' }
+        : null
+    : null
   const menuItems: ComboboxItem[] = [
-    ...filteredOptions.map((option) => ({ isCustom: false, label: option })),
-    ...(allowCustomValue && isFiltering && normalizedQuery && !exactOption
-      ? [{ isCustom: true, label: normalizedQuery }]
+    ...filteredOptions.map((option) => ({ ...option, isCustom: false })),
+    ...(isFiltering && customOption
+      ? [{ ...customOption, isCustom: true }]
       : []),
   ]
   const activeItemId =
@@ -74,7 +92,7 @@ export function AdminTypeCombobox({
     setIsOpen(false)
     setIsFiltering(false)
     setActiveIndex(-1)
-    setQuery(value)
+    setQuery(selectedLabel)
   }
 
   async function commit(item: ComboboxItem) {
@@ -82,7 +100,7 @@ export function AdminTypeCombobox({
     const controller = new AbortController()
     pendingCommit.current = controller
     try {
-      const result = onCommit(item.label, controller.signal)
+      const result = onCommit(item.value, controller.signal)
       if (result) await result
       if (controller.signal.aborted) return
       setQuery(item.label)
@@ -96,7 +114,7 @@ export function AdminTypeCombobox({
 
   function openMenu() {
     if (isOpen) return
-    setQuery(value)
+    setQuery(selectedLabel)
     setIsOpen(true)
     setIsFiltering(false)
     setActiveIndex(-1)
@@ -138,8 +156,8 @@ export function AdminTypeCombobox({
       return
     }
 
-    if (exactOption) commit({ isCustom: false, label: exactOption })
-    else if (allowCustomValue) commit({ isCustom: true, label: normalizedQuery })
+    if (exactOption) commit({ ...exactOption, isCustom: false })
+    else if (customOption) commit({ ...customOption, isCustom: true })
   }
 
   return (
@@ -170,7 +188,7 @@ export function AdminTypeCombobox({
           setIsFiltering(true)
           setActiveIndex(-1)
 
-          if (normalizeValue(nextQuery) !== normalizeValue(value)) onClear?.()
+          if (normalizeValue(nextQuery) !== normalizeValue(selectedLabel)) onClear?.(nextQuery)
         }}
         onClick={openMenu}
         onFocus={openMenu}
@@ -182,7 +200,7 @@ export function AdminTypeCombobox({
         role="combobox"
         spellCheck={false}
         type="text"
-        value={isOpen && isFiltering ? query : value}
+        value={isOpen && isFiltering ? query : selectedLabel}
       />
       <span
         className={
@@ -203,14 +221,14 @@ export function AdminTypeCombobox({
           {menuItems.map((item, index) => {
             const option = (
               <button
-                aria-selected={!item.isCustom && item.label === value}
+                aria-selected={!item.isCustom && item.value === value}
                 className={
                   index === activeIndex
                     ? 'admin-type-combobox__option admin-type-combobox__option--active'
                     : 'admin-type-combobox__option'
                 }
                 id={`${listboxId}-${index}`}
-                key={`${item.isCustom}-${item.label}`}
+                key={`${item.isCustom}-${item.value}`}
                 onClick={() => void commit(item)}
                 onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setActiveIndex(index)}
@@ -219,8 +237,8 @@ export function AdminTypeCombobox({
                 type="button"
               >
                 <span>{item.label}</span>
-                {item.isCustom ? (
-                  <span className="admin-type-combobox__option-meta">새 유형 추가 · Enter</span>
+                {item.meta ? (
+                  <span className="admin-type-combobox__option-meta">{item.meta}</span>
                 ) : null}
               </button>
             )
@@ -228,7 +246,7 @@ export function AdminTypeCombobox({
             return onDelete ? (
               <span
                 className="admin-type-combobox__row"
-                key={`${item.isCustom}-${item.label}`}
+                key={`${item.isCustom}-${item.value}`}
                 role="row"
               >
                 {option}
@@ -237,7 +255,7 @@ export function AdminTypeCombobox({
                     <button
                       aria-label={`${item.label} 유형 삭제`}
                       className="admin-type-combobox__delete"
-                      onClick={() => onDelete(item.label)}
+                      onClick={() => onDelete(item.value)}
                       onMouseDown={(event) => event.preventDefault()}
                       type="button"
                     >

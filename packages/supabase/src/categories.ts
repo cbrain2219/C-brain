@@ -15,6 +15,49 @@ export const productTypes = productCategories.map(
   ({ label }) => label,
 ) as readonly ProductType[];
 
+export const orderCategories = [
+  { id: "brochure-catalog", kind: "direct", slug: "brochure" },
+  { id: "leaflet-pamphlet", kind: "direct", slug: "leaflet" },
+  { id: "poster-flyer", kind: "direct", slug: "poster" },
+  { id: "banner-display", kind: "direct", slug: "banner" },
+  {
+    id: "business-card-envelope",
+    kind: "direct",
+    slug: "business-card",
+  },
+  { id: "logo", kind: "direct", slug: "logo" },
+  { id: "package-shopping-bag", kind: "quote", slug: "package" },
+  { id: "photo-shoot", kind: "quote", slug: "photo" },
+  { id: "etc", kind: "quote", slug: "custom" },
+] as const;
+
+export type OrderCategory = (typeof orderCategories)[number];
+export type OrderCategoryId = OrderCategory["id"];
+export type OrderCategorySlug = OrderCategory["slug"];
+export type OrderQuoteCategoryId = Extract<
+  OrderCategory,
+  { kind: "quote" }
+>["id"];
+export type OrderCategoryHref = `/order/${OrderCategorySlug}`;
+
+export function getOrderCategoryById(
+  categoryId: OrderCategoryId,
+): OrderCategory {
+  return orderCategories.find((category) => category.id === categoryId)!;
+}
+
+export function getOrderCategoryBySlug(
+  slug: string,
+): OrderCategory | undefined {
+  return orderCategories.find((category) => category.slug === slug);
+}
+
+export function getOrderCategoryHref(
+  categoryId: OrderCategoryId,
+): OrderCategoryHref {
+  return `/order/${getOrderCategoryById(categoryId).slug}`;
+}
+
 export const portfolioCategories = [
   ...productCategories,
   { id: "package-shopping-bag", label: "패키지 · 쇼핑백" },

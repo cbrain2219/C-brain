@@ -14,6 +14,7 @@ function getFileExtension(file: File) {
 }
 
 const assetContentTypes: Readonly<Record<string, string>> = {
+  avif: 'image/avif',
   jpeg: 'image/jpeg',
   jpg: 'image/jpeg',
   mov: 'video/quicktime',
@@ -22,9 +23,11 @@ const assetContentTypes: Readonly<Record<string, string>> = {
   webp: 'image/webp',
 }
 
-export async function uploadPublicAsset(scope: string, file: File) {
-  const path = createPublicAssetPath(scope, file.name)
-
+export async function uploadPublicAsset(
+  scope: string,
+  file: File,
+  path = createPublicAssetPath(scope, file.name),
+) {
   await uploadFile(supabase, STORAGE_BUCKETS.publicAssets, path, file, {
     cacheControl: '31536000',
     contentType: file.type || assetContentTypes[getFileExtension(file)],

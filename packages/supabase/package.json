@@ -14,6 +14,7 @@
     "./faqs": "./src/faqs.ts",
     "./files": "./src/files.ts",
     "./inquiries": "./src/inquiries.ts",
+    "./popups": "./src/popups.ts",
     "./portfolio": "./src/portfolio.ts",
     "./product-configuration": "./src/productConfiguration.ts",
     "./product-catalog": "./src/productCatalog.ts",

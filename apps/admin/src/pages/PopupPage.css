@@ -1,0 +1,90 @@
+.popup-list-page {
+  overflow-x: clip;
+}
+
+.popup-table-period {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 4px;
+}
+
+.popup-field-legend {
+  padding: 0 0 8px;
+}
+
+.popup-form-image__empty {
+  cursor: default;
+}
+
+.popup-form-image__empty .admin-form__button {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.popup-form-image .blog-form__thumbnail-preview {
+  width: min(320px, 100%);
+  height: auto;
+  aspect-ratio: 320 / 420;
+  object-fit: cover;
+}
+
+.popup-form-link .admin-type-combobox__option > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.popup-form-link .admin-type-combobox__option-meta {
+  max-width: 50%;
+}
+
+.popup-form-placement {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  word-break: keep-all;
+}
+
+.popup-form-placement:disabled .blog-form-setting {
+  color: var(--admin-gray-400);
+  cursor: default;
+}
+
+.popup-form-placement:disabled .blog-form-setting__check {
+  background: var(--admin-gray-100);
+}
+
+.popup-form-period {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.popup-form-period__endpoint {
+  position: relative;
+}
+
+.popup-form-period__endpoint input {
+  min-width: 0;
+}
+
+.popup-form-period__endpoint + .popup-form-period__endpoint::before {
+  content: '~';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 16px;
+  transform: translateY(-50%);
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .popup-form-placement .blog-form-setting,
+  .popup-form-period__endpoint input {
+    padding-inline: 8px;
+  }
+
+  .popup-form-placement .blog-form-setting__label {
+    gap: 4px;
+  }
+}

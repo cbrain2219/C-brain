@@ -11,6 +11,7 @@ const menuItems = [
   { label: '불편접수', to: '/complaints' },
   { label: 'LinkPay', to: '/linkpay' },
   { label: 'E-book', to: '/ebook' },
+  { label: '팝업', to: '/popups' },
 ] as const
 
 const userAppUrl = import.meta.env.VITE_USER_APP_URL || 'http://localhost:3000'

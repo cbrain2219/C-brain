@@ -91,3 +91,37 @@ describe('AdminTypeCombobox type deletion', () => {
     expect(onCommit.mock.calls[0]).toEqual(expect.arrayContaining(['다시 추가']))
   })
 })
+
+it('selects same-label options by value and offers only a valid direct URL', () => {
+  const onCommit = vi.fn()
+  render(
+    <AdminTypeCombobox
+      {...props}
+      onCommit={onCommit}
+      options={[
+        { value: 'page', label: '로고', meta: '/order/logo' },
+        { value: 'product', label: '로고', meta: '/order/product' },
+      ]}
+      value="page"
+      getCustomOption={(query) => query.startsWith('https://')
+        ? { value: query, label: query, meta: '직접 URL 입력 · Enter' }
+        : null}
+    />,
+  )
+  const input = screen.getByRole('combobox')
+  expect((input as HTMLInputElement).value).toBe('로고')
+  fireEvent.focus(input)
+  expect(screen.getByRole('option', { name: '로고 /order/logo' }).getAttribute('aria-selected')).toBe('true')
+  fireEvent.change(input, { target: { value: '/order/product' } })
+  expect(screen.queryByRole('option', { name: '로고 /order/logo' })).toBeNull()
+  fireEvent.click(screen.getByRole('option', { name: '로고 /order/product' }))
+  expect(onCommit.mock.calls[0]?.[0]).toBe('product')
+
+  fireEvent.change(input, { target: { value: 'javascript:alert(1)' } })
+  fireEvent.keyDown(input, { key: 'Enter' })
+  expect(onCommit).toHaveBeenCalledTimes(1)
+  fireEvent.change(input, { target: { value: 'https://example.net' } })
+  expect(screen.getByText('직접 URL 입력 · Enter')).toBeTruthy()
+  fireEvent.keyDown(input, { key: 'Enter' })
+  expect(onCommit.mock.calls[1]?.[0]).toBe('https://example.net')
+})

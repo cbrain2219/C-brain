@@ -17,6 +17,8 @@ import { NoticePage } from './pages/NoticePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PortfolioFormPage } from './pages/PortfolioFormPage'
 import { PortfolioPage } from './pages/PortfolioPage'
+import { PopupFormPage } from './pages/PopupFormPage'
+import { PopupPage } from './pages/PopupPage'
 import { ProductFormUiPage } from './pages/ProductFormUiPage'
 import { ProductPage } from './pages/ProductPage'
 import { ReviewFormPage } from './pages/ReviewFormPage'
@@ -108,6 +110,9 @@ export function App() {
           <Route element={<EbookPage />} path="/ebook" />
           <Route element={<EbookFormPage />} path="/ebook/new" />
           <Route element={<EbookFormPage />} path="/ebook/:ebookId" />
+          <Route element={<PopupPage />} path="/popups" />
+          <Route element={<PopupFormPage />} path="/popups/new" />
+          <Route element={<PopupFormPage />} path="/popups/:popupId" />
           <Route element={<SalesPage />} path="/sales" />
           <Route element={<NotFoundPage />} path="*" />
         </Route>

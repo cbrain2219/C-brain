@@ -1,3 +1,7 @@
+import {
+  getOrderCategoryHref,
+  type OrderCategoryHref,
+} from "@repo/supabase/categories";
 import type { ProductCategoryId } from "@repo/supabase/categories";
 import type {
   ProductOptionSectionKey,
@@ -9,30 +13,19 @@ type OrderMethodTone = "brand" | "quote";
 
 export type OrderStepId = "category" | "option" | "customer";
 
-export const orderCategories = [
-  { id: "brochure-catalog", kind: "direct", slug: "brochure" },
-  { id: "leaflet-pamphlet", kind: "direct", slug: "leaflet" },
-  { id: "poster-flyer", kind: "direct", slug: "poster" },
-  { id: "banner-display", kind: "direct", slug: "banner" },
-  {
-    id: "business-card-envelope",
-    kind: "direct",
-    slug: "business-card",
-  },
-  { id: "logo", kind: "direct", slug: "logo" },
-  { id: "package-shopping-bag", kind: "quote", slug: "package" },
-  { id: "photo-shoot", kind: "quote", slug: "photo" },
-  { id: "etc", kind: "quote", slug: "custom" },
-] as const;
-
-export type OrderCategory = (typeof orderCategories)[number];
-export type OrderCategoryId = OrderCategory["id"];
-export type OrderCategorySlug = OrderCategory["slug"];
-export type OrderQuoteCategoryId = Extract<
+export {
+  getOrderCategoryById,
+  getOrderCategoryBySlug,
+  getOrderCategoryHref,
+  orderCategories,
+} from "@repo/supabase/categories";
+export type {
   OrderCategory,
-  { kind: "quote" }
->["id"];
-export type OrderCategoryHref = `/order/${OrderCategorySlug}`;
+  OrderCategoryHref,
+  OrderCategoryId,
+  OrderCategorySlug,
+  OrderQuoteCategoryId,
+} from "@repo/supabase/categories";
 
 export type OrderMethod = {
   description: string;
@@ -103,24 +96,6 @@ export const formatOrderUnitPrice = (amount: number) =>
   `${amount.toLocaleString("ko-KR", {
     maximumFractionDigits: 20,
   })}원`;
-
-export function getOrderCategoryById(
-  categoryId: OrderCategoryId,
-): OrderCategory {
-  return orderCategories.find((category) => category.id === categoryId)!;
-}
-
-export function getOrderCategoryBySlug(
-  slug: string,
-): OrderCategory | undefined {
-  return orderCategories.find((category) => category.slug === slug);
-}
-
-export function getOrderCategoryHref(
-  categoryId: OrderCategoryId,
-): OrderCategoryHref {
-  return `/order/${getOrderCategoryById(categoryId).slug}`;
-}
 
 export const getOrderDirectServiceHref = (
   serviceId: ProductCategoryId,

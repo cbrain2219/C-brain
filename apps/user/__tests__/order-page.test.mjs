@@ -1051,7 +1051,8 @@ test("order page route, content, responsive styles, and navigation are wired", (
   assert.match(contentSource, /variant:\s*ProductVariant/);
   assert.match(contentSource, /export const formatOrderCurrency/);
   assert.doesNotMatch(contentSource, /orderServiceSearchParam/);
-  assert.match(contentSource, /export const orderCategories = \[/);
+  const categorySource = read("packages/supabase/src/categories.ts");
+  assert.match(categorySource, /export const orderCategories = \[/);
   for (const [categoryId, categorySlug] of [
     ["brochure-catalog", "brochure"],
     ["leaflet-pamphlet", "leaflet"],
@@ -1064,14 +1065,14 @@ test("order page route, content, responsive styles, and navigation are wired", (
     ["etc", "custom"],
   ]) {
     assert.match(
-      contentSource,
+      categorySource,
       new RegExp(
         `id: "${categoryId}"[\\s\\S]*?slug: "${categorySlug}"`,
       ),
     );
   }
-  assert.match(contentSource, /export function getOrderCategoryBySlug/);
-  assert.match(contentSource, /export function getOrderCategoryHref/);
+  assert.match(categorySource, /export function getOrderCategoryBySlug/);
+  assert.match(categorySource, /export function getOrderCategoryHref/);
   assert.match(contentSource, /export const getOrderDirectServiceHref/);
   assert.doesNotMatch(contentSource, /orderOptionCatalog|unit_prices/);
   assert.match(servicesSource, /export function createServiceItems/);

@@ -30,6 +30,32 @@ export type RefundStatus = PublicEnums["refund_status"];
 export type ProductStatus = PublicEnums["product_status"];
 export type ReviewKind = PublicEnums["review_kind"];
 export type UserRole = PublicEnums["user_role"];
+export type PopupLinkType = "page" | "product" | "external";
+
+type PopupRow = {
+  id: string;
+  name: string;
+  image_path: string;
+  image_name: string;
+  link_type: PopupLinkType | null;
+  internal_path: string | null;
+  product_id: string | null;
+  external_url: string | null;
+  placement_all: boolean;
+  placement_keys: string[];
+  start_at: string;
+  end_at: string;
+  ended_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type RequiredPopupFields =
+  | "name"
+  | "image_path"
+  | "image_name"
+  | "start_at"
+  | "end_at";
 
 export type Database = {
   public: {
@@ -186,6 +212,20 @@ export type Database = {
           title?: string;
         };
         Relationships: [];
+      };
+      popups: {
+        Row: PopupRow;
+        Insert: Pick<PopupRow, RequiredPopupFields> &
+          Partial<Omit<PopupRow, RequiredPopupFields>>;
+        Update: Partial<PopupRow>;
+        Relationships: [
+          {
+            columns: ["product_id"];
+            foreignKeyName: "popups_product_id_fkey";
+            referencedColumns: ["id"];
+            referencedRelation: "products";
+          },
+        ];
       };
       portfolio_items: {
         Row: {
@@ -935,6 +975,14 @@ export type Database = {
       };
     };
     Functions: {
+      end_popup: {
+        Args: { p_popup_id: string; p_expected_updated_at?: string };
+        Returns: PopupRow[];
+      };
+      reopen_popup: {
+        Args: { p_popup_id: string; p_expected_updated_at?: string };
+        Returns: PopupRow[];
+      };
       delete_blog_type: {
         Args: { target_type: string };
         Returns: string;

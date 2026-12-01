@@ -11,6 +11,7 @@ export * from "./files.ts";
 export * from "./inquiries.ts";
 export * from "./paymentLinks.ts";
 export * from "./payments.ts";
+export * from "./popups.ts";
 export * from "./portfolio.ts";
 export * from "./productConfiguration.ts";
 export * from "./productCatalog.ts";

@@ -17,6 +17,10 @@ const paths = {
     import.meta.url,
   ),
   order: new URL("../app/_content/order.ts", import.meta.url),
+  sharedCategories: new URL(
+    "../../../packages/supabase/src/categories.ts",
+    import.meta.url,
+  ),
   portfolio: new URL("../app/_content/portfolio.ts", import.meta.url),
   services: new URL("../app/_content/services.ts", import.meta.url),
 };
@@ -67,9 +71,13 @@ test("portfolio uses shared portfolio-only categories without changing the produ
     sources.services,
     /package-shopping-bag|photo-shoot|id: "etc"/,
   );
-  assert.match(sources.order, /id: "package-shopping-bag"/);
-  assert.match(sources.order, /id: "photo-shoot"/);
-  assert.match(sources.order, /id: "etc"/);
+  const orderCategories = sources.sharedCategories.match(
+    /export const orderCategories = \[([\s\S]*?)\] as const/,
+  )?.[1];
+  assert.ok(orderCategories);
+  assert.match(orderCategories, /id: "package-shopping-bag"/);
+  assert.match(orderCategories, /id: "photo-shoot"/);
+  assert.match(orderCategories, /id: "etc"/);
   assert.match(sources.portfolio, /"package-shopping-bag": "package"/);
   assert.match(sources.portfolio, /"photo-shoot": "photo"/);
 });

@@ -12,6 +12,8 @@ type AdminDeleteDialogProps = {
   readonly description?: string
   readonly notice?: boolean
   readonly finalFocusId?: string
+  readonly confirmLabel?: string
+  readonly pendingLabel?: string
 }
 
 export function AdminDeleteDialog({
@@ -25,6 +27,8 @@ export function AdminDeleteDialog({
   description = '이 항목을 삭제하면 복구할 수 없습니다.',
   notice = false,
   finalFocusId,
+  confirmLabel = '삭제',
+  pendingLabel = '삭제 중',
 }: AdminDeleteDialogProps) {
   return (
     <AlertDialog.Root open={open} onOpenChange={(nextOpen) => onOpenChange?.(nextOpen)}>
@@ -65,7 +69,7 @@ export function AdminDeleteDialog({
                       onClick={() => void onConfirm()}
                       type="button"
                     >
-                      {isDeleting ? '삭제 중' : '삭제'}
+                      {isDeleting ? pendingLabel : confirmLabel}
                     </AlertDialog.Close>
                   ) : (
                     <button
@@ -74,7 +78,7 @@ export function AdminDeleteDialog({
                       onClick={() => void onConfirm()}
                       type="button"
                     >
-                      {isDeleting ? '삭제 중' : '삭제'}
+                      {isDeleting ? pendingLabel : confirmLabel}
                     </button>
                   )}
                 </>

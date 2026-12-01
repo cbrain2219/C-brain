@@ -1,0 +1,60 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  /* Above the site header (20), below mobile navigation (1100) and order dialogs (1200). */
+  z-index: 21;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.row {
+  display: flex;
+  gap: 20px;
+}
+
+.popup {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 52px;
+  width: 320px;
+  height: 472px;
+  max-height: 100dvh;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 20px 20px 0 rgb(0 0 0 / 10%);
+  background: white;
+  pointer-events: auto;
+}
+
+.imageFrame {
+  position: relative;
+  display: block;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  height: 52px;
+  border-top: 1px solid var(--color-gray-100);
+}
+
+.actions button {
+  padding: 0;
+  border: 0;
+  background: white;
+  color: var(--color-gray-700);
+  cursor: pointer;
+}
+
+.actions button + button {
+  border-inline-start: 1px solid var(--color-gray-100);
+}
+
+.imageFrame:focus-visible,
+.actions button:focus-visible {
+  outline-offset: -2px;
+}
