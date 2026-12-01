@@ -10,7 +10,7 @@ import type { SitePopup } from "../../lib/sitePopups";
 import styles from "./SitePopups.module.css";
 
 const popupWidth = 320;
-const sessionDismissals = new Set<string>();
+const closedPopups = new Set<string>();
 
 function subscribeToViewport(onChange: () => void) {
   window.addEventListener("resize", onChange);
@@ -42,15 +42,6 @@ function isHiddenForToday(id: string, now: number) {
   }
 }
 
-function isClosedForSession(id: string) {
-  if (sessionDismissals.has(id)) return true;
-  try {
-    return window.sessionStorage.getItem(dismissalKey(id)) === "closed";
-  } catch {
-    return false;
-  }
-}
-
 function PopupsForPath({ pathname }: { pathname: string }) {
   const [popups, setPopups] = useState<(SitePopup & { eager: boolean })[]>([]);
   const viewportWidth = useSyncExternalStore(
@@ -75,7 +66,7 @@ function PopupsForPath({ pathname }: { pathname: string }) {
 
         const now = Date.now();
         const available = result.filter(
-          ({ id }) => !isClosedForSession(id) && !isHiddenForToday(id, now),
+          ({ id }) => !closedPopups.has(id) && !isHiddenForToday(id, now),
         );
         const initiallyVisible = getVisiblePopupCount(
           available.length,
@@ -107,12 +98,7 @@ function PopupsForPath({ pathname }: { pathname: string }) {
         // The popup can still be dismissed on this screen when storage is unavailable.
       }
     } else {
-      sessionDismissals.add(id);
-      try {
-        window.sessionStorage.setItem(dismissalKey(id), "closed");
-      } catch {
-        // In-memory dismissals survive in-tab navigation when storage is unavailable.
-      }
+      closedPopups.add(id);
     }
     setPopups((current) => current.filter((popup) => popup.id !== id));
   }

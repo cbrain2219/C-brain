@@ -94,7 +94,7 @@ test("site popup response skips excluded route trees and omits private names and
   assert.equal(queries, 3);
 });
 
-test("popup links, tab dismissal, and initial image loading follow the visible cards", async () => {
+test("popup dismissal lasts through navigation and only daily dismissal survives a reload", async () => {
   const source = await readFile(
     new URL("../app/_components/SitePopups.tsx", import.meta.url),
     "utf8",
@@ -108,11 +108,7 @@ test("popup links, tab dismissal, and initial image loading follow the visible c
   });
   const require = createRequire(import.meta.url);
   const date = Date.now();
-  for (const [storageAvailable, clientWidth] of [
-    [true, 1440],
-    [false, 1440],
-    [true, 375],
-  ]) {
+  for (const clientWidth of [1440, 375]) {
     const dom = new JSDOM('<div id="root"></div>', {
       url: "https://example.net/",
     });
@@ -130,15 +126,7 @@ test("popup links, tab dismissal, and initial image loading follow the visible c
     Object.defineProperty(document.documentElement, "clientWidth", {
       value: clientWidth,
     });
-    if (!storageAvailable) {
-      Object.defineProperty(dom.window, "sessionStorage", {
-        get() {
-          throw new Error("Storage blocked");
-        },
-      });
-    }
     let pathname = "/";
-    const exports = {};
     const imports = {
       "@repo/supabase/popups": { getNextPopupKstMidnight },
       "next/image": {
@@ -158,18 +146,23 @@ test("popup links, tab dismissal, and initial image loading follow the visible c
         external: true,
       },
     ];
-    runInNewContext(outputText, {
-      exports,
-      AbortController,
-      URLSearchParams,
-      window: dom.window,
-      document,
-      fetch: async () => ({ ok: true, json: async () => popups }),
-      require: (name) => imports[name] ?? require(name),
-    });
+    function loadSitePopups() {
+      const exports = {};
+      runInNewContext(outputText, {
+        exports,
+        AbortController,
+        URLSearchParams,
+        window: dom.window,
+        document,
+        fetch: async () => ({ ok: true, json: async () => popups }),
+        require: (name) => imports[name] ?? require(name),
+      });
+      return exports.SitePopups;
+    }
+    let SitePopups = loadSitePopups();
     const root = createRoot(document.getElementById("root"));
     const render = () =>
-      act(async () => root.render(React.createElement(exports.SitePopups)));
+      act(async () => root.render(React.createElement(SitePopups)));
     try {
       await render();
       const [first, second] = document.querySelectorAll("article");
@@ -196,12 +189,6 @@ test("popup links, tab dismissal, and initial image loading follow the visible c
         remaining.querySelector("img").getAttribute("loading"),
         clientWidth === 375 ? "lazy" : "eager",
       );
-      if (storageAvailable) {
-        assert.equal(
-          dom.window.sessionStorage.getItem("cbrain:home-popup:v1:1"),
-          "closed",
-        );
-      }
       pathname = "/about";
       await render();
       assert.equal(document.querySelectorAll("article").length, 1);
@@ -217,6 +204,26 @@ test("popup links, tab dismissal, and initial image loading follow the visible c
       assert.equal(
         Number(dom.window.localStorage.getItem("cbrain:home-popup:v1:2")),
         getNextPopupKstMidnight(date),
+      );
+
+      SitePopups = loadSitePopups();
+      await render();
+      assert.deepEqual(
+        [...document.querySelectorAll("article img")].map((img) =>
+          img.getAttribute("src"),
+        ),
+        ["/first.png"],
+      );
+      const key = "cbrain:home-popup:v1:1";
+      assert.equal(dom.window.sessionStorage.getItem(key), null);
+      assert.equal(dom.window.localStorage.getItem(key), null);
+
+      dom.window.sessionStorage.setItem(key, "closed");
+      SitePopups = loadSitePopups();
+      await render();
+      assert.equal(
+        document.querySelector("article img")?.getAttribute("src"),
+        "/first.png",
       );
     } finally {
       await act(async () => root.unmount());
