@@ -613,7 +613,10 @@ test("blog detail page keeps semantic article markup and list restoration", asyn
     /<header className=\{styles\.blogDetailHeader\}>[\s\S]*<section[\s\S]*<BlogHtmlDocumentFrame html=\{rawHtmlSource\} title=\{post\.title\} \/>/,
   );
   assert.match(detailHtmlFrame, /srcDoc=\{framedHtml\}/);
-  assert.match(detailHtmlFrame, /sandbox="allow-scripts"/);
+  assert.match(
+    detailHtmlFrame,
+    /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/,
+  );
   assert.doesNotMatch(detailHtmlFrame, /allow-same-origin/);
   assert.match(detailPage, /<BlogDetailBackLink href=\{listHref\} \/>/);
   assert.match(detailBackLink, /useEffect/);

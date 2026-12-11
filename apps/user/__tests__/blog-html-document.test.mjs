@@ -23,9 +23,13 @@ test("full blog HTML is rendered unchanged in a script-blocked frame", async () 
   const packageJson = JSON.parse(packageSource);
 
   assert.match(frame, /srcDoc=\{framedHtml\}/);
-  assert.match(frame, /sandbox="allow-scripts"/);
+  assert.match(
+    frame,
+    /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/,
+  );
   assert.match(frame, /scrolling="no"/);
   assert.doesNotMatch(frame, /allow-same-origin/);
+  assert.doesNotMatch(frame, /allow-top-navigation/);
   assert.match(frameHelper, /Content-Security-Policy/);
   assert.match(frameHelper, /document\.querySelectorAll\("script"\)/);
   assert.match(frameHelper, /ResizeObserver/);

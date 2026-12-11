@@ -53,7 +53,7 @@ export function RawHtmlDocumentFrame({
       <iframe
         className={styles.frame}
         ref={frameRef}
-        sandbox="allow-scripts"
+        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
         scrolling="no"
         srcDoc={framedHtml}
         title={`${title} 원문`}
