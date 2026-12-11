@@ -427,6 +427,7 @@ test("portfolio detail requests a 1440px desktop source across common DPRs", asy
     nextConfig,
     /deviceSizes:\s*\[640,\s*750,\s*828,\s*1080,\s*1440,\s*1920\]/,
   );
+  assert.doesNotMatch(nextConfig, /unoptimized:\s*true/);
   assert.match(nextConfig, /minimumCacheTTL:\s*2678400/);
   assert.match(nextConfig, /qualities:\s*\[75,\s*90\]/);
   assert.match(
