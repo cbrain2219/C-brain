@@ -31,6 +31,21 @@ function loadImageWithSkeleton() {
       delete imageProps[propName];
     }
 
+    if (typeof imageProps.loader === "function") {
+      for (const width of [384, 828, 1920]) {
+        imageProps[`data-loader-${width}`] = imageProps.loader({
+          quality: imageProps.quality,
+          src: imageProps.src,
+          width,
+        });
+      }
+    }
+    imageProps["data-has-loader"] = String(
+      typeof imageProps.loader === "function",
+    );
+    delete imageProps.loader;
+    delete imageProps.quality;
+
     return React.createElement("img", { ...imageProps, ref });
   });
   const mockRequire = (specifier) => {
@@ -224,6 +239,48 @@ test("a new source starts pending and old load events cannot clear it", async ()
     });
 
     assert.ok(!secondImage.classList.contains("pending"));
+  } finally {
+    await act(async () => root.unmount());
+    restore();
+  }
+});
+
+test("maxSourceWidth caps the optimized width the image requests", async () => {
+  const { dom, restore } = installDom();
+  const root = createRoot(dom.window.document.getElementById("root"));
+  const ImageWithSkeleton = loadImageWithSkeleton();
+  const src =
+    "https://rtbbtyfjtjeihgovhdvz.supabase.co/storage/v1/object/public/public-assets/a b.jpg";
+
+  try {
+    await renderImage(root, ImageWithSkeleton, {
+      maxSourceWidth: 828,
+      quality: 90,
+      src,
+    });
+    const image = dom.window.document.querySelector("img");
+    const encoded = encodeURIComponent(src);
+
+    assert.equal(image.getAttribute("data-has-loader"), "true");
+    assert.equal(image.hasAttribute("maxsourcewidth"), false);
+    assert.equal(
+      image.getAttribute("data-loader-384"),
+      `/_next/image?url=${encoded}&w=384&q=90`,
+    );
+    assert.equal(
+      image.getAttribute("data-loader-828"),
+      `/_next/image?url=${encoded}&w=828&q=90`,
+    );
+    assert.equal(
+      image.getAttribute("data-loader-1920"),
+      `/_next/image?url=${encoded}&w=828&q=90`,
+    );
+
+    await renderImage(root, ImageWithSkeleton, { src: "/plain.jpg" });
+    assert.equal(
+      dom.window.document.querySelector("img").getAttribute("data-has-loader"),
+      "false",
+    );
   } finally {
     await act(async () => root.unmount());
     restore();

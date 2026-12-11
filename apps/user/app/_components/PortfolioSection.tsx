@@ -1,6 +1,7 @@
 "use client";
 
 import { ImageWithSkeleton as Image } from "../../components/ImageWithSkeleton";
+import { THUMBNAIL_MAX_SOURCE_WIDTH } from "../../components/thumbnailImage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -19,11 +20,12 @@ import { createGradientBorderButtonStyle } from "./buttonStyles";
 
 const buttonStyle = createGradientBorderButtonStyle({ width: 184 });
 const landingPortfolioScrollStorageKey = "cbrain:landing-portfolio-scroll-y";
-// Preserve enough vertical pixels when 3:2 source images cover square/portrait cards.
+// 3:2 sources cover square/portrait cards, so the drawn image is about
+// 1.5x the card height wide; request that width, not much more.
 const portfolioCoverImageSizes =
-  "(min-width: 1440px) 488px, " +
-  "(min-width: 1080px) 50vw, " +
-  "(min-width: 640px) 87vw, 450px";
+  "(min-width: 1440px) 684px, " +
+  "(min-width: 1080px) 876px, " +
+  "(min-width: 640px) 606px, 450px";
 
 type PortfolioSectionProps = {
   initialCategoryId?: PortfolioCategoryId;
@@ -150,6 +152,7 @@ export function PortfolioSection({
                 alt={item.imageAlt}
                 className={styles.coverImage}
                 fill
+                maxSourceWidth={THUMBNAIL_MAX_SOURCE_WIDTH}
                 quality={90}
                 sizes={portfolioCoverImageSizes}
                 src={item.image}

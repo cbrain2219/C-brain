@@ -1,4 +1,5 @@
 import { ImageWithSkeleton as Image } from "../../../../components/ImageWithSkeleton";
+import { THUMBNAIL_MAX_SOURCE_WIDTH } from "../../../../components/thumbnailImage";
 import Link from "next/link";
 
 import type { BlogPost } from "../_types/blog";
@@ -11,11 +12,11 @@ type BlogCardProps = {
   post: BlogPost;
 };
 
-// Oversample detailed print mockups so browser downscaling keeps small text sharp.
+// Width the 3:2 cover image is actually drawn at in the card. Asking for much
+// more makes browsers downscale heavily, which turns mockup text jagged.
 const blogCardThumbnailSizes =
-  "(min-width: 1440px) 488px, " +
-  "(min-width: 1080px) 50vw, " +
-  "(min-width: 640px) 87vw, 450px";
+  "(min-width: 1280px) 360px, " +
+  "(min-width: 1080px) 508px, 360px";
 
 export function BlogCard({ detailHref, post }: BlogCardProps) {
   return (
@@ -32,6 +33,7 @@ export function BlogCard({ detailHref, post }: BlogCardProps) {
               alt={post.imageAlt}
               className={styles.blogCardImageAsset}
               fill
+              maxSourceWidth={THUMBNAIL_MAX_SOURCE_WIDTH}
               quality={90}
               sizes={blogCardThumbnailSizes}
               src={post.image}

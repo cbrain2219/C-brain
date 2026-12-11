@@ -1,6 +1,7 @@
 "use client";
 
 import { ImageWithSkeleton as Image } from "../../../components/ImageWithSkeleton";
+import { THUMBNAIL_MAX_SOURCE_WIDTH } from "../../../components/thumbnailImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MouseEvent, useEffect, useMemo, useState } from "react";
@@ -16,11 +17,10 @@ import {
 import styles from "./page.module.css";
 
 const PORTFOLIO_SCROLL_RESTORE_KEY = "portfolio-scroll-restore";
-// Oversample detailed print mockups so browser downscaling keeps small text sharp.
-const portfolioThumbnailSizes =
-  "(min-width: 1440px) 488px, " +
-  "(min-width: 1080px) 50vw, " +
-  "(min-width: 640px) 87vw, 450px";
+// Width the 3:2 cover image is actually drawn at in the 280px-tall card.
+// Asking for much more makes browsers downscale heavily, which turns mockup
+// text jagged.
+const portfolioThumbnailSizes = "(min-width: 960px) 442px, 420px";
 
 type PortfolioGalleryProps = {
   categories: readonly PortfolioCategory[];
@@ -191,6 +191,7 @@ export function PortfolioGallery({
                           alt={item.imageAlt}
                           className={styles.portfolioImage}
                           fill
+                          maxSourceWidth={THUMBNAIL_MAX_SOURCE_WIDTH}
                           quality={90}
                           sizes={portfolioThumbnailSizes}
                           src={item.image}

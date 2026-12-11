@@ -1,4 +1,5 @@
 import { ImageWithSkeleton as Image } from "../../components/ImageWithSkeleton";
+import { THUMBNAIL_MAX_SOURCE_WIDTH } from "../../components/thumbnailImage";
 import Link from "next/link";
 
 import { HorizontalDragScroll } from "../../components/HorizontalDragScroll";
@@ -9,10 +10,10 @@ import styles from "../page.module.css";
 import { createGradientBorderButtonStyle } from "./buttonStyles";
 
 const buttonStyle = createGradientBorderButtonStyle();
+// Width the 3:2 cover image is actually drawn at in the card.
 const blogCoverImageSizes =
-  "(min-width: 1440px) 488px, " +
-  "(min-width: 1080px) 50vw, " +
-  "(min-width: 640px) 87vw, 450px";
+  "(min-width: 1440px) 448px, " +
+  "(min-width: 768px) 400px, 360px";
 
 type BlogSectionProps = {
   posts: readonly BlogPost[];
@@ -60,6 +61,7 @@ export function BlogSection({ posts }: BlogSectionProps) {
                 alt={post.imageAlt}
                 className={styles.coverImage}
                 fill
+                maxSourceWidth={THUMBNAIL_MAX_SOURCE_WIDTH}
                 quality={90}
                 sizes={blogCoverImageSizes}
                 src={post.image}
