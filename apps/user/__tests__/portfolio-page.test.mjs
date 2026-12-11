@@ -98,15 +98,10 @@ test("portfolio grid keeps three columns from the 960px breakpoint", async () =>
     threeColumnStyles,
     /\.portfolioGrid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/,
   );
-  assert.match(
-    gallery,
-    /\(min-width: 1120px\) 520px/,
-  );
-  assert.match(gallery, /\(min-width: 960px\) calc\(50vw - 40px\)/);
-  assert.match(gallery, /\(min-width: 640px\) calc\(75vw - 45px\)/);
-  assert.match(gallery, /calc\(150vw - 60px\)/);
+  assert.match(gallery, /"\(min-width: 960px\) 442px, 420px"/);
   assert.match(gallery, /quality=\{90\}/);
   assert.match(gallery, /sizes=\{portfolioThumbnailSizes\}/);
+  assert.match(gallery, /maxSourceWidth=\{THUMBNAIL_MAX_SOURCE_WIDTH\}/);
 });
 
 test("portfolio hero keeps frame padding without a fixed hero height", async () => {
@@ -157,10 +152,14 @@ test("landing portfolio requests enough source pixels for its cover crop", async
   const landingPortfolio = await readFile(landingPortfolioPath, "utf8");
 
   assert.match(landingPortfolio, /quality=\{90\}/);
-  assert.match(landingPortfolio, /\(min-width: 1440px\) 488px/);
-  assert.match(landingPortfolio, /\(min-width: 1080px\) 50vw/);
-  assert.match(landingPortfolio, /\(min-width: 640px\) 87vw, 450px/);
+  assert.match(landingPortfolio, /\(min-width: 1440px\) 684px/);
+  assert.match(landingPortfolio, /\(min-width: 1080px\) 876px/);
+  assert.match(landingPortfolio, /\(min-width: 640px\) 606px, 450px/);
   assert.match(landingPortfolio, /sizes=\{portfolioCoverImageSizes\}/);
+  assert.match(
+    landingPortfolio,
+    /maxSourceWidth=\{THUMBNAIL_MAX_SOURCE_WIDTH\}/,
+  );
 });
 
 test("landing portfolio hover shows plain content with responsive line limits", async () => {
