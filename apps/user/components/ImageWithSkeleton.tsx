@@ -4,6 +4,7 @@ import Image, { type ImageLoader, type ImageProps } from "next/image";
 import { useEffect, useState } from "react";
 
 import styles from "./ImageWithSkeleton.module.css";
+import supabaseImageLoader from "./supabaseImageLoader";
 
 type ImageWithSkeletonProps = ImageProps & {
   /**
@@ -21,10 +22,11 @@ function getCappedLoader(maxSourceWidth: number): ImageLoader {
   let loader = cappedLoaders.get(maxSourceWidth);
   if (!loader) {
     loader = ({ quality, src, width }) =>
-      `/_next/image?url=${encodeURIComponent(src)}&w=${Math.min(
-        width,
-        maxSourceWidth,
-      )}&q=${quality ?? 75}`;
+      supabaseImageLoader({
+        quality,
+        src,
+        width: Math.min(width, maxSourceWidth),
+      });
     cappedLoaders.set(maxSourceWidth, loader);
   }
   return loader;
@@ -45,6 +47,9 @@ function SkeletonImage({
 }: ImageWithSkeletonProps) {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [isPending, setIsPending] = useState(true);
+  // If the resized copy fails (e.g. the resizing service is over its
+  // quota), fall back once to the original file so the image still shows.
+  const [useOriginal, setUseOriginal] = useState(false);
 
   useEffect(() => {
     if (image?.complete) {
@@ -58,6 +63,10 @@ function SkeletonImage({
   };
 
   const handleError: ImageProps["onError"] = (event) => {
+    if (!useOriginal && !props.unoptimized) {
+      setUseOriginal(true);
+      return;
+    }
     setIsPending(false);
     onError?.(event);
   };
@@ -65,7 +74,10 @@ function SkeletonImage({
   return (
     <Image
       {...props}
-      {...(maxSourceWidth ? { loader: getCappedLoader(maxSourceWidth) } : {})}
+      {...(maxSourceWidth && !useOriginal
+        ? { loader: getCappedLoader(maxSourceWidth) }
+        : {})}
+      {...(useOriginal ? { unoptimized: true } : {})}
       className={[className, isPending ? styles.pending : ""]
         .filter(Boolean)
         .join(" ")}
