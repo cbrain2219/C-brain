@@ -14,6 +14,29 @@ const componentUrl = new URL(
   import.meta.url,
 );
 
+const loaderUrl = new URL(
+  "../components/supabaseImageLoader.ts",
+  import.meta.url,
+);
+
+function loadTsModule(url, mockRequire = require) {
+  const source = require("node:fs").readFileSync(url, "utf8");
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: {
+      jsx: ts.JsxEmit.ReactJSX,
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  }).outputText;
+  const compiledModule = { exports: {} };
+  new Function("require", "module", "exports", compiled)(
+    mockRequire,
+    compiledModule,
+    compiledModule.exports,
+  );
+  return compiledModule.exports;
+}
+
 function loadImageWithSkeleton() {
   const source = require("node:fs").readFileSync(componentUrl, "utf8");
   const compiled = ts.transpileModule(source, {
@@ -27,6 +50,7 @@ function loadImageWithSkeleton() {
   const MockImage = React.forwardRef(function MockImage(props, ref) {
     const imageProps = { ...props };
 
+    imageProps["data-unoptimized"] = String(Boolean(imageProps.unoptimized));
     for (const propName of ["fill", "preload", "priority", "unoptimized"]) {
       delete imageProps[propName];
     }
@@ -51,6 +75,10 @@ function loadImageWithSkeleton() {
   const mockRequire = (specifier) => {
     if (specifier === "next/image") {
       return { __esModule: true, default: MockImage };
+    }
+
+    if (specifier === "./supabaseImageLoader") {
+      return loadTsModule(loaderUrl);
     }
 
     if (specifier === "./ImageWithSkeleton.module.css") {
@@ -158,6 +186,17 @@ test("image skeleton clears after an error and forwards the event", async () => 
       src: "/missing.jpg",
     });
     const image = dom.window.document.querySelector("img");
+    assert.equal(image.getAttribute("data-unoptimized"), "false");
+
+    await act(async () => {
+      image.dispatchEvent(new dom.window.Event("error", { bubbles: true }));
+      await Promise.resolve();
+    });
+
+    // The first failure retries with the original file.
+    assert.equal(errorCount, 0);
+    assert.equal(image.getAttribute("data-unoptimized"), "true");
+    assert.ok(image.classList.contains("pending"));
 
     await act(async () => {
       image.dispatchEvent(new dom.window.Event("error", { bubbles: true }));
@@ -259,21 +298,22 @@ test("maxSourceWidth caps the optimized width the image requests", async () => {
       src,
     });
     const image = dom.window.document.querySelector("img");
-    const encoded = encodeURIComponent(src);
+    const render =
+      "https://rtbbtyfjtjeihgovhdvz.supabase.co/storage/v1/render/image/public/public-assets/a b.jpg";
 
     assert.equal(image.getAttribute("data-has-loader"), "true");
     assert.equal(image.hasAttribute("maxsourcewidth"), false);
     assert.equal(
       image.getAttribute("data-loader-384"),
-      `/_next/image?url=${encoded}&w=384&q=90`,
+      `${render}?width=384&quality=90`,
     );
     assert.equal(
       image.getAttribute("data-loader-828"),
-      `/_next/image?url=${encoded}&w=828&q=90`,
+      `${render}?width=828&quality=90`,
     );
     assert.equal(
       image.getAttribute("data-loader-1920"),
-      `/_next/image?url=${encoded}&w=828&q=90`,
+      `${render}?width=828&quality=90`,
     );
 
     await renderImage(root, ImageWithSkeleton, { src: "/plain.jpg" });
@@ -285,6 +325,23 @@ test("maxSourceWidth caps the optimized width the image requests", async () => {
     await act(async () => root.unmount());
     restore();
   }
+});
+
+test("supabase loader resizes only Supabase Storage images", () => {
+  const { default: loader } = loadTsModule(loaderUrl);
+  const object =
+    "https://rtbbtyfjtjeihgovhdvz.supabase.co/storage/v1/object/public/public-assets/x/y.png";
+
+  assert.equal(
+    loader({ src: object, width: 640 }),
+    "https://rtbbtyfjtjeihgovhdvz.supabase.co/storage/v1/render/image/public/public-assets/x/y.png?width=640&quality=75",
+  );
+  assert.match(loader({ quality: 10, src: object, width: 5000 }), /width=3000&quality=20$/);
+  assert.equal(loader({ src: "/figma-assets/logo.svg", width: 640 }), "/figma-assets/logo.svg");
+  assert.equal(
+    loader({ src: "https://i.ytimg.com/vi/abc/hqdefault.jpg", width: 640 }),
+    "https://i.ytimg.com/vi/abc/hqdefault.jpg",
+  );
 });
 
 test("image skeleton uses the approved gray token without adding a wrapper", async () => {

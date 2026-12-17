@@ -13,10 +13,11 @@ const nextConfig = {
     };
   },
   images: {
-    // Vercel image optimization is off: the account hit its image
-    // optimization limit and optimized requests returned 402, so images
-    // are served straight from Supabase until a paid option is chosen.
-    unoptimized: true,
+    // Vercel image optimization is not used (its quota ran out and requests
+    // returned 402). Supabase Storage resizes uploaded images instead; see
+    // components/supabaseImageLoader.ts.
+    loader: "custom",
+    loaderFile: "./components/supabaseImageLoader.ts",
     deviceSizes: [640, 750, 828, 1080, 1440, 1920],
     minimumCacheTTL: 2678400,
     qualities: [75, 90],
