@@ -136,7 +136,7 @@ test("structured data helpers centralize site, company, breadcrumb, and FAQ data
       "https://example.com/portfolio?category=brochure-catalog",
     );
     assert.deepEqual(organization.award, [
-      "2026 대한민국 신뢰받는 품질 혁신 대상 「브로슈어/홍보물 제작 품질」 부문 (포브스코리아)",
+      "2026 대한민국 신뢰받는 품질 혁신 대상 「브로슈어/홍보물 제작 품질」 부문 (중앙일보·포브스코리아 주최)",
       "2026 소비자선정 우수기업 브랜드대상 「브로슈어/홍보물 제작」 부문 (동아일보 후원)",
     ]);
     assert.deepEqual(
