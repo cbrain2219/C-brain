@@ -20,9 +20,9 @@ const awards: readonly Award[] = [
     category: "브로슈어/홍보물 제작 품질 부문",
     href: "/blog/2026-korea-trusted-innovation-award",
     imageAlt:
-      "씨브레인이 브로슈어/홍보물 제작 품질 부문에서 수상한 2026 대한민국 신뢰받는 혁신대상 엠블럼",
+      "씨브레인이 브로슈어/홍보물 제작 품질 부문에서 수상한 2026 대한민국 신뢰받는 품질 혁신 대상 엠블럼",
     imageSrc: "/images/cbrain-award-trusted-innovation-2026.webp",
-    name: "2026 대한민국 신뢰받는 혁신대상",
+    name: "2026 대한민국 신뢰받는 품질 혁신 대상",
     organizer: "주최 중앙일보 · 포브스코리아",
     prize: "품질혁신 대상",
   },
