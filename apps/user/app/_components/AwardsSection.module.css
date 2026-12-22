@@ -71,14 +71,6 @@
   line-height: 21px;
 }
 
-.separator {
-  display: none;
-}
-
-.prize {
-  display: block;
-}
-
 .organizer {
   color: #64748b;
   font-size: 13px;
@@ -120,11 +112,6 @@
   .name {
     font-size: 18px;
     line-height: 26px;
-  }
-
-  .separator,
-  .prize {
-    display: inline;
   }
 
   .organizer {

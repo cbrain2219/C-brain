@@ -12,7 +12,6 @@ type Award = {
   imageSrc: string;
   name: string;
   organizer: string;
-  prize?: string;
 };
 
 const awards: readonly Award[] = [
@@ -24,7 +23,6 @@ const awards: readonly Award[] = [
     imageSrc: "/images/cbrain-award-trusted-innovation-2026.webp",
     name: "2026 대한민국 신뢰받는 품질 혁신 대상",
     organizer: "주최 중앙일보 · 포브스코리아",
-    prize: "품질혁신 대상",
   },
   {
     category: "브로슈어/홍보물 제작 부문",
@@ -64,15 +62,7 @@ export function AwardsSection() {
             <div className={styles.content}>
               <div className={styles.copy}>
                 <h3 className={styles.name}>{award.name}</h3>
-                <p className={styles.category}>
-                  {award.category}
-                  {award.prize ? (
-                    <>
-                      <span className={styles.separator}> · </span>
-                      <span className={styles.prize}>{award.prize}</span>
-                    </>
-                  ) : null}
-                </p>
+                <p className={styles.category}>{award.category}</p>
                 <p className={styles.organizer}>{award.organizer}</p>
               </div>
               <span className={styles.more}>수상 소식 →</span>
