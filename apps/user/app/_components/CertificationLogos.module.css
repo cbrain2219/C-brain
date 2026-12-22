@@ -8,8 +8,8 @@
   gap: 14px var(--certification-column-gap);
 }
 
-/* Keeps the first two logos on one row on 360px-wide phones. */
-@media (max-width: 365px) {
+/* Keeps the first two logos on one row on phones narrower than 375px. */
+@media (max-width: 374px) {
   :where(.logos) {
     --certification-column-gap: 18px;
   }
