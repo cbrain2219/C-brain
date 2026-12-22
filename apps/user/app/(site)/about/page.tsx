@@ -3,6 +3,7 @@ import { ImageWithSkeleton } from "../../../components/ImageWithSkeleton";
 
 import { DarkHeroBadge } from "../../../components/DarkHeroBadge";
 import { Icon } from "../../../components/Icon";
+import { CertificationLogos } from "../../_components/CertificationLogos";
 import { FloatingSocialLinks } from "../../_components/FloatingSocialLinks";
 import { JsonLdScript } from "../../_components/JsonLdScript";
 import { PartnerLogoCloud } from "../../_components/PartnerLogoCloud";
@@ -221,6 +222,7 @@ export default function AboutPage() {
                   {"수도권은 물론 전국 납품이 가능합니다."}
                 </p>
               </div>
+              <CertificationLogos className={styles.introCertifications} />
             </div>
 
             <div className={styles.introMedia} aria-label="씨브레인 작업 현장">
