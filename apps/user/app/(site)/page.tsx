@@ -1,4 +1,5 @@
 import { AboutSection } from "../_components/AboutSection";
+import { AwardsSection } from "../_components/AwardsSection";
 import { BlogSection } from "../_components/BlogSection";
 import { FIXED_PRICE_ACTION } from "../_components/ContactActionButtons";
 import { CtaSection } from "../_components/CtaSection";
@@ -55,6 +56,7 @@ export default async function Home({ searchParams }: HomeProps) {
       <FloatingSocialLinks />
       <Hero />
       <Metrics />
+      <AwardsSection />
       <PortfolioSection
         initialCategoryId={initialPortfolioCategoryId}
         items={publishedPortfolioItems}
