@@ -197,15 +197,15 @@ const professionalServiceOffers = [
 ] as const;
 
 const portfolioStructuredDataCategories = [
-  { name: "브로슈어·카탈로그", urlPath: "/portfolio/brochure" },
-  { name: "리플렛·팜플렛", urlPath: "/portfolio/leaflet" },
-  { name: "포스터·전단지", urlPath: "/portfolio/poster" },
-  { name: "배너·족자·현수막", urlPath: "/portfolio/banner" },
-  { name: "명함·봉투", urlPath: "/portfolio/business-card" },
-  { name: "로고", urlPath: "/portfolio/logo" },
-  { name: "패키지·쇼핑백", urlPath: "/portfolio/package" },
-  { name: "촬영", urlPath: "/portfolio/photo" },
-  { name: "기타", urlPath: "/portfolio/custom" },
+  { name: "브로슈어·카탈로그", urlPath: "/portfolio?category=brochure-catalog" },
+  { name: "리플렛·팜플렛", urlPath: "/portfolio?category=leaflet-pamphlet" },
+  { name: "포스터·전단지", urlPath: "/portfolio?category=poster-flyer" },
+  { name: "배너·족자·현수막", urlPath: "/portfolio?category=banner-display" },
+  { name: "명함·봉투", urlPath: "/portfolio?category=business-card-envelope" },
+  { name: "로고", urlPath: "/portfolio?category=logo" },
+  { name: "패키지·쇼핑백", urlPath: "/portfolio?category=package-shopping-bag" },
+  { name: "촬영", urlPath: "/portfolio?category=photo-shoot" },
+  { name: "기타", urlPath: "/portfolio?category=other" },
 ] as const;
 
 const orderDirectStructuredDataOffers = [
