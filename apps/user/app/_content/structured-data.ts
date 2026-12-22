@@ -128,7 +128,7 @@ const professionalServiceOffers = [
       "기업 브로슈어, 카탈로그, 브로셔, 카달로그의 기획, 디자인, 인쇄를 원스톱으로 제공하는 서비스입니다.",
     name: "브로슈어·카탈로그 디자인 제작",
     serviceType: "브로슈어·카탈로그 디자인 및 인쇄",
-    urlPath: "/portfolio/brochure",
+    urlPath: "/portfolio?category=brochure-catalog",
   },
   {
     alternateName: "2단접지, 3단접지, 4단접지 리플렛 제작",
@@ -136,7 +136,7 @@ const professionalServiceOffers = [
       "2단접지, 3단접지, 4단접지 등 다양한 형태의 리플렛과 팜플렛을 기획부터 디자인, 인쇄까지 제공합니다.",
     name: "리플렛·팜플렛 디자인 제작",
     serviceType: "리플렛 디자인 및 인쇄",
-    urlPath: "/portfolio/leaflet",
+    urlPath: "/portfolio?category=leaflet-pamphlet",
   },
   {
     alternateName: "행사 포스터 제작",
@@ -144,7 +144,7 @@ const professionalServiceOffers = [
       "행사, 기업 홍보, 제품 홍보용 포스터의 디자인과 대형 출력 인쇄 서비스를 제공합니다.",
     name: "포스터 디자인·인쇄",
     serviceType: "포스터 디자인 및 인쇄",
-    urlPath: "/portfolio/poster",
+    urlPath: "/portfolio?category=poster-flyer",
   },
   {
     alternateName: "패키지 제작",
@@ -152,7 +152,7 @@ const professionalServiceOffers = [
       "제품 패키지, 박스, 쇼핑백의 기획, 디자인, 인쇄 제작 서비스를 제공합니다.",
     name: "패키지·쇼핑백 디자인 제작",
     serviceType: "패키지 디자인 및 인쇄",
-    urlPath: "/portfolio/package",
+    urlPath: "/portfolio?category=package-shopping-bag",
   },
   {
     alternateName: "명함 제작",
@@ -160,7 +160,7 @@ const professionalServiceOffers = [
       "기업용 명함과 봉투, 레터헤드의 기획, 디자인, 인쇄를 정찰제 가격으로 제공합니다.",
     name: "명함·봉투 디자인 제작",
     serviceType: "명함·봉투 디자인 및 인쇄",
-    urlPath: "/portfolio/business-card",
+    urlPath: "/portfolio?category=business-card-envelope",
   },
   {
     alternateName: "브랜드 로고 제작",
@@ -168,7 +168,7 @@ const professionalServiceOffers = [
       "브랜드의 첫인상을 결정하는 로고를 전략적 기획과 감각적 디자인으로 제작합니다.",
     name: "로고 디자인 제작",
     serviceType: "로고 디자인",
-    urlPath: "/portfolio/logo",
+    urlPath: "/portfolio?category=logo",
   },
   {
     alternateName: "제품·공간 촬영",
@@ -176,7 +176,7 @@ const professionalServiceOffers = [
       "제품·공간·인물 등 홍보물 제작에 필요한 사진 촬영 서비스를 제공합니다.",
     name: "촬영",
     serviceType: "촬영 서비스",
-    urlPath: "/portfolio/photo",
+    urlPath: "/portfolio?category=photo-shoot",
   },
   {
     alternateName: "전시회·박람회 홍보물 디자인 제작",
@@ -184,7 +184,7 @@ const professionalServiceOffers = [
       "전시회와 박람회에서 사용하는 배너, X배너, 현수막 등 다양한 홍보물의 기획, 디자인, 인쇄를 제공합니다.",
     name: "배너·현수막 디자인 제작",
     serviceType: "전시 홍보물 디자인 및 인쇄",
-    urlPath: "/portfolio/banner",
+    urlPath: "/portfolio?category=banner-display",
   },
   {
     alternateName: "기업 홍보물 제작",
@@ -192,7 +192,7 @@ const professionalServiceOffers = [
       "브로슈어, 카탈로그, 리플렛, 포스터, 패키지, 명함, 배너 등 다양한 홍보물을 기획부터 디자인, 인쇄, 전국 납품까지 원스톱으로 제공합니다.",
     name: "홍보물 기획·디자인·인쇄 원스톱",
     serviceType: "홍보물 통합 제작",
-    urlPath: "/portfolio/custom",
+    urlPath: "/portfolio",
   },
 ] as const;
 
@@ -300,7 +300,10 @@ function createProfessionalServiceNode(): JsonLdObject {
       { "@type": "AdministrativeArea", name: "경기도" },
       { "@type": "AdministrativeArea", name: "성남시" },
     ],
-    award: ["여성기업확인서", "중소기업확인서"],
+    award: [
+      "2026 대한민국 신뢰받는 품질 혁신 대상 「브로슈어/홍보물 제작 품질」 부문 (포브스코리아)",
+      "2026 소비자선정 우수기업 브랜드대상 「브로슈어/홍보물 제작」 부문 (동아일보 후원)",
+    ],
     contactPoint: {
       "@type": "ContactPoint",
       areaServed: "KR",
@@ -321,6 +324,10 @@ function createProfessionalServiceNode(): JsonLdObject {
       latitude: 37.4387404,
       longitude: 127.1738368,
     },
+    hasCertification: [
+      { "@type": "Certification", name: "여성기업확인서" },
+      { "@type": "Certification", name: "중소기업확인서" },
+    ],
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       itemListElement: professionalServiceOffers.map((service) => ({
@@ -464,7 +471,7 @@ function createWebPageNode(
   return {
     "@id": getWebPageId(page.path),
     "@type": pageType,
-    breadcrumb: createBreadcrumbNode(page),
+    breadcrumb: page.path === "/" ? undefined : createBreadcrumbNode(page),
     description: page.description,
     inLanguage: "ko-KR",
     isPartOf: {
@@ -483,7 +490,6 @@ export function createHomeStructuredData() {
     createProfessionalServiceNode(),
     createWebsiteNode(),
     createWebPageNode(pageSeo.home),
-    createBreadcrumbNode(pageSeo.home),
   ]);
 }
 

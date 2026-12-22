@@ -100,8 +100,8 @@ test("structured data helpers centralize site, company, breadcrumb, and FAQ data
       "ProfessionalService",
       "WebSite",
       "WebPage",
-      "BreadcrumbList",
     ]);
+    assert.equal(homeGraph[2].breadcrumb, undefined);
 
     const organization = homeGraph[0];
     assert.equal(organization["@id"], "https://example.com/#organization");
@@ -133,7 +133,15 @@ test("structured data helpers centralize site, company, breadcrumb, and FAQ data
     assert.equal(organization.hasOfferCatalog.itemListElement.length, 9);
     assert.equal(
       organization.hasOfferCatalog.itemListElement[0].itemOffered.url,
-      "https://example.com/portfolio/brochure",
+      "https://example.com/portfolio?category=brochure-catalog",
+    );
+    assert.deepEqual(organization.award, [
+      "2026 대한민국 신뢰받는 품질 혁신 대상 「브로슈어/홍보물 제작 품질」 부문 (포브스코리아)",
+      "2026 소비자선정 우수기업 브랜드대상 「브로슈어/홍보물 제작」 부문 (동아일보 후원)",
+    ]);
+    assert.deepEqual(
+      organization.hasCertification.map((item) => item.name),
+      ["여성기업확인서", "중소기업확인서"],
     );
     assert.equal(
       organization.hasOfferCatalog.itemListElement[8].itemOffered.provider[
