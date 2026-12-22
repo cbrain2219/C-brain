@@ -1,0 +1,14 @@
+/* Zero specificity so each page can switch to its desktop layout. */
+:where(.logos) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 24px;
+}
+
+.logo {
+  flex: none;
+  display: block;
+  object-fit: contain;
+}

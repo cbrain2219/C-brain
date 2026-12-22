@@ -5,6 +5,7 @@ import { ImageWithSkeleton as Image } from "../../components/ImageWithSkeleton";
 import { SectionLayout } from "../../components/SectionLayout";
 import pageStyles from "../page.module.css";
 import styles from "./AwardsSection.module.css";
+import { CertificationLogos } from "./CertificationLogos";
 
 type Award = {
   category: string;
@@ -74,6 +75,7 @@ export function AwardsSection() {
           </Link>
         ))}
       </div>
+      <CertificationLogos className={styles.certifications} />
     </SectionLayout>
   );
 }
