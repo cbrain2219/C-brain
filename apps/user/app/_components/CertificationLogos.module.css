@@ -1,10 +1,18 @@
 /* Zero specificity so each page can switch to its desktop layout. */
 :where(.logos) {
+  --certification-column-gap: 24px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 14px 24px;
+  gap: 14px var(--certification-column-gap);
+}
+
+/* Keeps the first two logos on one row on 360px-wide phones. */
+@media (max-width: 365px) {
+  :where(.logos) {
+    --certification-column-gap: 18px;
+  }
 }
 
 .logo {

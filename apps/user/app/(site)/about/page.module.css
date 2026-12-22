@@ -1591,7 +1591,7 @@
     margin-top: 8px;
     padding-top: 20px;
     justify-content: center;
-    gap: 14px 24px;
+    gap: 14px var(--certification-column-gap);
   }
 
   .bodyCopy,
