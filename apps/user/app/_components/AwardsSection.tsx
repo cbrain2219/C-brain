@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Icon } from "../../components/Icon";
 import { ImageWithSkeleton as Image } from "../../components/ImageWithSkeleton";
 import { SectionLayout } from "../../components/SectionLayout";
 import pageStyles from "../page.module.css";
@@ -65,7 +66,10 @@ export function AwardsSection() {
                 <p className={styles.category}>{award.category}</p>
                 <p className={styles.organizer}>{award.organizer}</p>
               </div>
-              <span className={styles.more}>수상 소식 →</span>
+              <span className={styles.more}>
+                자세히 보기
+                <Icon name="arrow-right" size={16} />
+              </span>
             </div>
           </Link>
         ))}

@@ -80,10 +80,14 @@
 
 .more {
   flex: none;
-  color: #0e7c86;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--landing-brand-500);
   font-size: 14px;
   font-weight: 500;
-  line-height: 21px;
+  line-height: 20px;
+  letter-spacing: -0.21px;
   white-space: nowrap;
 }
 
