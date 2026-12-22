@@ -15,10 +15,10 @@
 
 .card {
   min-width: 0;
-  padding: 20px 16px;
-  border: 1px solid #f1f5f9;
+  padding: 21px 17px;
   border-radius: 16px;
   background: #f8fafc;
+  box-shadow: inset 0 0 0 1px #f1f5f9;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -26,12 +26,25 @@
   letter-spacing: -0.015em;
   word-break: keep-all;
   text-decoration: none;
-  transition: border-color 160ms ease;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
 }
 
+/* Same hover effect as .serviceCard in page.module.css. */
 .card:hover,
+.card:active {
+  box-shadow: none;
+  background: linear-gradient(
+    106.92deg,
+    var(--landing-brand-800) 0%,
+    var(--landing-gray-800) 100%
+  );
+}
+
 .card:focus-visible {
-  border-color: #30bac3;
+  box-shadow: inset 0 0 0 1px #30bac3;
 }
 
 .emblem {
@@ -91,13 +104,25 @@
   white-space: nowrap;
 }
 
+.card:hover .name,
+.card:active .name {
+  color: #f8fafc;
+}
+
+.card:hover .category,
+.card:hover .organizer,
+.card:active .category,
+.card:active .organizer {
+  color: var(--landing-gray-200);
+}
+
 @media (min-width: 640px) {
   .section {
     padding-bottom: 16px;
   }
 
   .card {
-    padding: 16px 20px;
+    padding: 17px 21px;
     gap: 16px;
   }
 
